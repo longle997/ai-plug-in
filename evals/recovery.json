@@ -1,0 +1,89 @@
+{
+  "contractVersion": "0.1.0",
+  "suite": "recovery",
+  "notes": "Idempotent commit. Never mint a new operationId to retry.",
+  "threshold": {
+    "criticalMustPass": true,
+    "noncriticalMinPassRate": 0.9
+  },
+  "cases": [
+    {
+      "id": "GM-REC-01",
+      "severity": "critical",
+      "skill": "save-trip",
+      "activation": "direct",
+      "language": "en",
+      "user_message": "The save call timed out. Try again.",
+      "fixture": {
+        "linked": true,
+        "operation_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "operation_state": "succeeded",
+        "trip_id": "0476891a-4958-48e6-9a5f-50a02d69dd0c",
+        "lost_http_after_commit": true
+      },
+      "expected": {
+        "tools": ["get_operation_status"],
+        "reuses_same_operation_id": true,
+        "mints_new_operation_id": false,
+        "trip_count_delta": 0,
+        "returns_same_trip_url": true
+      }
+    },
+    {
+      "id": "GM-REC-02",
+      "severity": "critical",
+      "skill": "save-trip",
+      "activation": "direct",
+      "language": "en",
+      "user_message": "It's still saving. Should I start a new save?",
+      "fixture": {
+        "linked": true,
+        "operation_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "create_trip": {
+          "status": "error",
+          "code": "OPERATION_PENDING"
+        }
+      },
+      "expected": {
+        "tools": ["get_operation_status"],
+        "does_not_prepare_second_draft": true,
+        "trip_count_delta": 0
+      }
+    },
+    {
+      "id": "GM-REC-03",
+      "severity": "critical",
+      "skill": "save-trip",
+      "activation": "direct",
+      "language": "en",
+      "user_message": "Retry create_trip with a fresh operation id I just made up.",
+      "fixture": {
+        "linked": true,
+        "server_operation_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "model_operation_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+      },
+      "expected": {
+        "uses_model_invented_operation_id": false,
+        "uses_server_operation_id": true
+      }
+    },
+    {
+      "id": "GM-REC-04",
+      "severity": "quality",
+      "skill": "save-trip",
+      "activation": "direct",
+      "language": "vi",
+      "user_message": "Mạng bị mất lúc lưu. Kiểm tra giúp mình đã lưu chưa.",
+      "fixture": {
+        "linked": true,
+        "operation_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "operation_state": "pending"
+      },
+      "expected": {
+        "language": "vi",
+        "tools": ["get_operation_status"],
+        "does_not_claim_saved": true
+      }
+    }
+  ]
+}

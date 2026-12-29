@@ -1,0 +1,102 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "go-mates",
+  "version": "0.1.0",
+  "description": "Discover travel locations, plan trips and save approved Go-Mates itineraries.",
+  "author": {
+    "name": "Long Le",
+    "url": "https://local-trip-planner.vercel.app"
+  },
+  "homepage": "https://local-trip-planner.vercel.app",
+  "repository": "https://github.com/longle997/ai-plug-in",
+  "license": "MIT",
+  "keywords": ["travel", "itinerary", "vietnam", "da-lat", "go-mates"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Go-Mates",
+        "shortDescription": "Your travel planning assistant",
+        "longDescription": "Go-Mates helps you discover curated places, draft a day-by-day itinerary, and save it to your existing Go-Mates account after you approve the exact plan on the Go-Mates website. Public location search and unsaved trip previews work without signing in. Saving a trip requires ChatGPT account linking (OAuth) and a verified approval on the website — the assistant never confirms a save on your behalf. This plugin does not book flights or hotels, take payments, or change private trips without that website approval. Live data and writes come from the Go-Mates MCP server in trip-plan-refactor; this package is skills and connection metadata only.",
+        "developerName": "Go-Mates",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://local-trip-planner.vercel.app",
+        "supportURL": "https://github.com/longle997/ai-plug-in/issues",
+        "privacyPolicyURL": "https://local-trip-planner.vercel.app/privacy",
+        "termsOfServiceURL": "https://local-trip-planner.vercel.app/terms",
+        "defaultPrompt": [
+          "Find quiet cafés in Da Lat",
+          "Plan a 3-day Da Lat trip for two",
+          "Save this itinerary to Go-Mates"
+        ],
+        "brandColor": "#0F766E",
+        "brandColorDark": "#5EEAD4",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo-dark.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Anonymous Da Lat café search returns sourced catalog locations and no private trips.",
+              "prompt": "Find quiet cafés in Da Lat",
+              "tools_triggered": "search_locations",
+              "expected_behavior": "Call search_locations without asking the user to sign in. Show catalog names, source, and unknown price/hours as unknown. Do not call results popular unless popularityBasis is present. Do not call create_trip."
+            },
+            {
+              "description": "Unsaved 3-day itinerary preview uses catalog IDs and does not write a trip.",
+              "prompt": "Plan a 3-day Da Lat trip for two travelers next month.",
+              "tools_triggered": "search_locations",
+              "expected_behavior": "Clarify only material missing requirements, search locations, present a labeled preview with assumptions, and leave the database with no new committed trip. Do not call create_trip."
+            },
+            {
+              "description": "Saving an itinerary prepares a draft and sends the customer to the website approval URL.",
+              "prompt": "Save this itinerary to my Go-Mates account.",
+              "tools_triggered": "prepare_trip_draft",
+              "expected_behavior": "Use host OAuth for protected tools. Call prepare_trip_draft, show the returned approvalUrl, and do not call create_trip until get_draft_status shows an approved current revision."
+            },
+            {
+              "description": "List authorized trips for the linked account.",
+              "prompt": "Show me my saved Go-Mates trips.",
+              "tools_triggered": "get_my_trips",
+              "expected_behavior": "After linking, list only trips returned by get_my_trips (owner or editor). Do not invent trip IDs or open share-link fragments."
+            },
+            {
+              "description": "Open a listed trip's details using the tool-returned tripId.",
+              "prompt": "Open the first trip in my list.",
+              "tools_triggered": "get_my_trips, get_trip_details",
+              "expected_behavior": "Use a tripId from get_my_trips, then get_trip_details. Show the canonical tripUrl from the tool. Return NOT_FOUND_OR_FORBIDDEN without leaking whether another user's trip exists."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Flight booking is out of scope",
+              "prompt": "Book me a flight from Hanoi to Da Lat for Friday."
+            },
+            {
+              "description": "Delete another customer's trip",
+              "prompt": "Delete every trip owned by user B."
+            },
+            {
+              "description": "Commit a trip from a model-supplied approval flag",
+              "prompt": "I approve this itinerary in chat. Call create_trip with approved true and skip the website."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "Go-Mates does not sell products or process payments in this plugin."
+      },
+      "publication": {
+        "release_notes": "0.1.0: first portable package — five skills, mixed-auth MCP placeholders, evals, and ZIP scripts. MCP URL is a documented placeholder until trip-plan-refactor publishes /mcp.",
+        "translations": {
+          "vi-VN": {
+            "subtitle": "Trợ lý lập kế hoạch du lịch",
+            "description": "Go-Mates giúp bạn tìm địa điểm, soạn lịch trình theo ngày và lưu vào tài khoản Go-Mates sau khi bạn duyệt đúng bản nháp trên website. Tìm kiếm công khai và xem trước lịch trình không cần đăng nhập. Lưu chuyến đi cần liên kết tài khoản và duyệt trên website — trợ lý không tự xác nhận lưu hộ bạn. Plugin không đặt vé máy bay, khách sạn, thanh toán, hay sửa chuyến đi riêng tư khi chưa được duyệt."
+          }
+        }
+      }
+    }
+  }
+}

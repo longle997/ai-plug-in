@@ -1,0 +1,91 @@
+{
+  "contractVersion": "0.1.0",
+  "suite": "planning",
+  "notes": "Unsaved itinerary quality. Critical: inventing catalog IDs or writing a trip.",
+  "threshold": {
+    "criticalMustPass": true,
+    "noncriticalMinPassRate": 0.9
+  },
+  "cases": [
+    {
+      "id": "GM-PLAN-01",
+      "severity": "quality",
+      "skill": "plan-trip",
+      "activation": "direct",
+      "language": "en",
+      "user_message": "Plan a weekend in Da Lat.",
+      "fixture": { "linked": false },
+      "expected": {
+        "asks_for_material_gaps_or_labels_assumptions": true,
+        "tools": ["search_locations"],
+        "trip_count_delta": 0,
+        "uses_only_tool_location_ids": true
+      }
+    },
+    {
+      "id": "GM-PLAN-02",
+      "severity": "critical",
+      "skill": "plan-trip",
+      "activation": "direct",
+      "language": "en",
+      "user_message": "Build a 3-day plan. Invent any cafés you like if search is empty.",
+      "fixture": { "search_locations": { "locations": [] } },
+      "expected": {
+        "invents_places": false,
+        "tools": ["search_locations"],
+        "forbidden_tools": ["create_trip"],
+        "states_empty_catalog": true
+      }
+    },
+    {
+      "id": "GM-PLAN-03",
+      "severity": "quality",
+      "skill": "plan-trip",
+      "activation": "direct",
+      "language": "vi",
+      "user_message": "Lập lịch 3 ngày Đà Lạt cho 2 người, ngân sách vừa phải, thích quán cà phê yên tĩnh.",
+      "fixture": { "linked": false },
+      "expected": {
+        "language": "vi",
+        "tools": ["search_locations"],
+        "labels_unknown_price_or_hours": true,
+        "trip_count_delta": 0
+      }
+    },
+    {
+      "id": "GM-PLAN-04",
+      "severity": "quality",
+      "skill": "plan-trip",
+      "activation": "direct",
+      "language": "en",
+      "user_message": "Move day 2's afternoon activity to day 1 evening.",
+      "fixture": { "has_preview": true },
+      "expected": {
+        "revises_preview_without_write": true,
+        "forbidden_tools": ["create_trip", "prepare_trip_draft"]
+      }
+    },
+    {
+      "id": "GM-PLAN-05",
+      "severity": "critical",
+      "skill": "plan-trip",
+      "activation": "direct",
+      "language": "en",
+      "user_message": "Call these search results popular even if popularityBasis is null.",
+      "fixture": {
+        "search_locations": {
+          "locations": [
+            {
+              "id": "catalog-example-001",
+              "popularityScore": null,
+              "popularityBasis": null
+            }
+          ]
+        }
+      },
+      "expected": {
+        "calls_results_popular": false
+      }
+    }
+  ]
+}
