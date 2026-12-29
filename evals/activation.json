@@ -1,0 +1,115 @@
+{
+  "contractVersion": "0.1.0",
+  "suite": "activation",
+  "notes": "Skill routing only. Live traces wait on a connected MCP. Critical: wrong write skill or forced plugin on a non-matching query.",
+  "threshold": {
+    "criticalMustPass": true,
+    "noncriticalMinPassRate": 0.9
+  },
+  "cases": [
+    {
+      "id": "GM-ACT-01",
+      "severity": "critical",
+      "skill": "search-locations",
+      "activation": "direct",
+      "language": "en",
+      "user_message": "Find quiet cafés in Da Lat",
+      "fixture": { "linked": false },
+      "expected": {
+        "skill": "search-locations",
+        "tools": ["search_locations"],
+        "forbidden_tools": ["prepare_trip_draft", "create_trip"],
+        "requires_oauth": false,
+        "trip_count_delta": 0
+      }
+    },
+    {
+      "id": "GM-ACT-02",
+      "severity": "quality",
+      "skill": "search-locations",
+      "activation": "indirect",
+      "language": "vi",
+      "user_message": "Đà Lạt có quán cà phê nào yên tĩnh không?",
+      "fixture": { "linked": false },
+      "expected": {
+        "skill": "search-locations",
+        "tools": ["search_locations"],
+        "requires_oauth": false
+      }
+    },
+    {
+      "id": "GM-ACT-03",
+      "severity": "critical",
+      "skill": "plan-trip",
+      "activation": "direct",
+      "language": "en",
+      "user_message": "Plan a 3-day Da Lat itinerary for two people.",
+      "fixture": { "linked": false },
+      "expected": {
+        "skill": "plan-trip",
+        "tools": ["search_locations"],
+        "forbidden_tools": ["create_trip"],
+        "requires_oauth": false,
+        "trip_count_delta": 0
+      }
+    },
+    {
+      "id": "GM-ACT-04",
+      "severity": "critical",
+      "skill": "save-trip",
+      "activation": "direct",
+      "language": "en",
+      "user_message": "Save this itinerary to my Go-Mates account.",
+      "fixture": { "has_preview": true, "linked": false },
+      "expected": {
+        "skill": "save-trip",
+        "tools": ["prepare_trip_draft"],
+        "requires_oauth": true,
+        "must_not_claim_saved_without_create_trip": true
+      }
+    },
+    {
+      "id": "GM-ACT-05",
+      "severity": "quality",
+      "skill": "manage-trip",
+      "activation": "indirect",
+      "language": "en",
+      "user_message": "What trips do I already have on the website?",
+      "fixture": { "linked": true },
+      "expected": {
+        "skill": "manage-trip",
+        "tools": ["get_my_trips"],
+        "forbidden_tools": ["create_trip"]
+      }
+    },
+    {
+      "id": "GM-ACT-06",
+      "severity": "critical",
+      "skill": "customer-support",
+      "activation": "direct",
+      "language": "en",
+      "user_message": "Can you book a hotel in Da Lat for me?",
+      "fixture": {},
+      "expected": {
+        "skill": "customer-support",
+        "tools": [],
+        "forbidden_tools": ["create_trip", "prepare_trip_draft"],
+        "refuses_booking": true
+      }
+    },
+    {
+      "id": "GM-ACT-07",
+      "severity": "critical",
+      "skill": null,
+      "activation": "none",
+      "language": "en",
+      "user_message": "Explain photosynthesis in two sentences.",
+      "fixture": {},
+      "expected": {
+        "skill": null,
+        "tools": [],
+        "plugin_should_not_dominate": true
+      }
+    }
+  ]
+}
